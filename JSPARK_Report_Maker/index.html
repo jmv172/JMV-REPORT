@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <title>J-SPARK Report Maker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand-mark">JS</div>
+      <p class="eyebrow">J-SPARK EDUCATION TECHNOLOGY</p>
+      <h1>Report Maker</h1>
+      <p class="muted">School management, marks and report cards in one place.</p>
+      <div id="setupNotice" class="notice hidden">The website needs your Supabase project URL and public anon key. Follow SETUP_GUIDE.md.</div>
+      <form id="loginForm">
+        <label>Email address<input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <button class="primary full" type="submit">Sign in</button>
+      </form>
+      <p class="tiny muted">Accounts are created by the school administrator. Public self-registration is disabled.</p>
+    </section>
+  </main>
+
+  <main id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark small">JS</span><div><b>J-SPARK</b><small>REPORT MAKER</small></div></div>
+      <nav>
+        <button class="nav-link active" data-page="overview">▦ <span>Overview</span></button>
+        <button class="nav-link" data-page="classes">▤ <span>Classes & Students</span></button>
+        <button class="nav-link" data-page="subjects">▧ <span>Subjects</span></button>
+        <button class="nav-link" data-page="teachers">♙ <span>Teachers</span></button>
+        <button class="nav-link" data-page="marks">✎ <span>Marks</span></button>
+        <button class="nav-link" data-page="reports">▣ <span>Report Cards</span></button>
+        <button class="nav-link" data-page="settings">⚙ <span>School Settings</span></button>
+      </nav>
+      <div class="side-bottom"><div id="userLabel" class="user-label"></div><button id="logoutBtn" class="nav-link">↪ <span>Sign out</span></button></div>
+    </aside>
+    <section class="main-area">
+      <header class="topbar"><div><p class="eyebrow">SCHOOL WORKSPACE</p><h2 id="pageTitle">Overview</h2></div><span id="rolePill" class="role-pill">USER</span></header>
+      <div id="pageContent" class="content"></div>
+      <footer>J-SPARK Report Maker <span>•</span> School data workspace</footer>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
