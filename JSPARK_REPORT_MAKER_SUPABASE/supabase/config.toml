@@ -1,0 +1,5 @@
+[functions.create-teacher]
+verify_jwt = true
+
+[functions.delete-school]
+verify_jwt = true

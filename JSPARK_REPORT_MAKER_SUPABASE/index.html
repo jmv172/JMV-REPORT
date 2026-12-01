@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J-SPARK REPORT MAKER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:20px}
+header{background:#102b55;color:white;padding:18px}.brand{font-weight:800;font-size:22px}
+.card{background:white;border:1px solid #dce4ef;border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #13294b0a}
+input,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #cbd5e1;margin:5px 0;max-width:100%}
+input{width:100%}button{background:#155eef;color:white;border:0;cursor:pointer}
+button.secondary{background:#e8eef8;color:#17345f}button.danger{background:#b42318}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+small,.muted{color:#64748b}.hidden{display:none}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;margin-top:10px}td,th{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">J-SPARK REPORT MAKER</div><div>School academic recording system</div></div></header>
+<main class="wrap">
+<div id="configWarning" class="card hidden"></div>
+<section id="auth" class="card">
+<h2>Secure sign in</h2>
+<p class="muted">Use the account created for your school in Supabase Authentication.</p>
+<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="login">Sign in</button><p id="authMessage" role="status"></p>
+</section>
+<section id="app" class="hidden">
+<div class="card row" style="justify-content:space-between"><div><h2 id="welcome">Dashboard</h2><span id="roleLine" class="muted"></span></div><button class="secondary" id="logout">Sign out</button></div>
+<div id="dosArea" class="hidden">
+<div class="grid">
+<div class="card"><h3>Create class</h3><input id="className" placeholder="e.g. Senior 4 Science Stream 1"><input id="academicYear" placeholder="Academic year e.g. 2026"><button id="addClass">Create class</button><p id="classMessage"></p></div>
+<div class="card"><h3>Add subject</h3><input id="subjectName" placeholder="Subject name"><button id="addSubject">Create subject</button><p id="subjectMessage"></p></div>
+</div>
+<div class="card"><h3>Add student to a class</h3><select id="studentClass" style="width:100%;padding:11px;border-radius:8px"></select><input id="studentNumber" placeholder="Student number"><input id="studentName" placeholder="Full name"><button id="addStudent">Add student</button><p id="studentMessage"></p></div>
+</div>
+<div class="card"><h3>Classes and student lists</h3><button class="secondary" id="refresh">Refresh</button><div id="classes"></div></div>
+<div class="card"><h3>Students in your permitted classes</h3><div id="students"></div></div>
+<div class="card"><h3>Next development modules</h3><p class="muted">Bulk Excel import, teacher assignment UI, mark entry, grading rules, report-card template matching, bulk report PDFs, ID cards, audit-log viewer and secure storage setup are additional modules to complete and test before school deployment.</p></div>
+</section>
+</main>
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const configured = !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+const warning=document.getElementById("configWarning");
+if(!configured){warning.classList.remove("hidden");warning.innerHTML="<b>Setup required:</b> Edit index.html and replace YOUR_SUPABASE_URL and YOUR_SUPABASE_ANON_KEY with your Supabase Project URL and anon/public key. Never put the service_role key here.";}
+const sb = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const $=id=>document.getElementById(id);
+let profile=null;
+function msg(id,text){$(id).textContent=text}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function sessionChanged(session){
+  if(!session){$("auth").classList.remove("hidden");$("app").classList.add("hidden");return}
+  $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+  const {data,error}=await sb.from("profiles").select("full_name,role,school_id,active").eq("id",session.user.id).single();
+  if(error||!data||!data.active){$("welcome").textContent="Profile not configured";$("roleLine").textContent="Ask the school's authorized DOS to complete account setup.";return}
+  profile=data;$("welcome").textContent="Welcome, "+data.full_name;$("roleLine").textContent=data.role.toUpperCase();
+  $("dosArea").classList.toggle("hidden",data.role!=="dos");
+  await refreshData();
+}
+$("login").onclick=async()=>{if(!sb)return;msg("authMessage","Signing in...");const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});msg("authMessage",error?error.message:"Signed in.")};
+$("logout").onclick=async()=>{await sb.auth.signOut();profile=null};
+$("refresh").onclick=refreshData;
+async function refreshData(){
+ if(!profile)return;
+ const {data:classes,error}=await sb.from("school_classes").select("id,class_name,academic_year").order("class_name");
+ if(error){$("classes").textContent=error.message;return}
+ $("classes").innerHTML=classes.length?classes.map(c=>`<div class="card"><b>${esc(c.class_name)}</b> <span class="muted">${esc(c.academic_year)}</span><div class="muted">Add Student List — use the student form below and select this class.</div></div>`).join(""):"No classes have been created yet.";
+ $("studentClass").innerHTML=classes.map(c=>`<option value="${c.id}">${esc(c.class_name)}</option>`).join("");
+ const {data:students,error:se}=await sb.from("students").select("student_number,full_name,class_id").order("full_name");
+ if(se){$("students").textContent=se.message;return}
+ $("students").innerHTML=students.length?`<table><thead><tr><th>Student No.</th><th>Full name</th></tr></thead><tbody>${students.map(s=>`<tr><td>${esc(s.student_number)}</td><td>${esc(s.full_name)}</td></tr>`).join("")}</tbody></table>`:"No students found.";
+}
+$("addClass").onclick=async()=>{if(!profile||profile.role!=="dos")return;const {error}=await sb.from("school_classes").insert({school_id:profile.school_id,class_name:$("className").value.trim(),academic_year:$("academicYear").value.trim()});msg("classMessage",error?error.message:"Class created.");if(!error){$("className").value="";await refreshData()}};
+$("addSubject").onclick=async()=>{if(!profile||profile.role!=="dos")return;const {error}=await sb.from("subjects").insert({school_id:profile.school_id,subject_name:$("subjectName").value.trim()});msg("subjectMessage",error?error.message:"Subject created.");if(!error){$("subjectName").value="";}};
+$("addStudent").onclick=async()=>{if(!profile||profile.role!=="dos")return;const {error}=await sb.from("students").insert({school_id:profile.school_id,class_id:$("studentClass").value,student_number:$("studentNumber").value.trim(),full_name:$("studentName").value.trim()});msg("studentMessage",error?error.message:"Student added to selected class.");if(!error){$("studentNumber").value="";$("studentName").value="";await refreshData()}};
+if(sb){sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>sessionChanged(session),0)});sb.auth.getSession().then(({data})=>sessionChanged(data.session))}
+</script>
+</body></html>
