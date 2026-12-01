@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43"><title>JMV-REPORT | School Report Maker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="login-screen" class="login-wrap">
+    <section class="login-card">
+      <div class="brand-mark">JM</div><p class="eyebrow">J-SPARK EDUCATION TECHNOLOGY</p>
+      <h1>JMV-REPORT</h1><p class="muted">School results, report cards and student records in one place.</p>
+      <form id="login-form" class="stack">
+        <label>Email address<input id="login-email" type="email" required autocomplete="username" placeholder="name@school.com"></label>
+        <label>Password<input id="login-password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
+        <button class="primary full" type="submit">Sign in</button>
+      </form>
+      <p class="tiny muted">Access is provided by your school administrator.</p>
+    </section>
+  </main>
+
+  <div id="app-shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><div class="brand-mark small">JM</div><div><b>JMV-REPORT</b><small>School workspace</small></div></div>
+      <div class="user-chip"><div class="avatar" id="user-avatar">U</div><div><b id="user-name">User</b><small id="user-role">Teacher</small></div></div>
+      <nav id="main-nav" class="nav"></nav>
+      <button id="logout-btn" class="logout">↪ Sign out</button>
+    </aside>
+    <section class="main-area">
+      <header class="topbar"><div><p class="eyebrow" id="school-label">SCHOOL WORKSPACE</p><h2 id="page-title">Dashboard</h2></div><div class="top-actions"><span class="status-dot">● Connected</span><button class="outline mobile-logout" id="mobile-logout">Sign out</button></div></header>
+      <div id="page-content" class="content"></div>
+    </section>
+  </div>
+  <dialog id="modal" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div id="modal-content"></div></dialog>
+  <div id="print-root" class="print-root"></div>
+</body>
+</html>
